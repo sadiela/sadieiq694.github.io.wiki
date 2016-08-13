@@ -23,7 +23,7 @@
       
   In order for groups to control their RACECARs, it was first crucial for them to understand 
   them.
-![Figure 1: Labeled Illustration of the RACECAR Used in this Course (1)](file:///C:/Users/sadie.la/Desktop/2016-08-09.png)
+![Figure 1: Labeled Illustration of the RACECAR Used in this Course (1)](/Users/sadie.la/Desktop/2016-08-09.png)
   
   To help us with this first challenge, a robotics software engineer from NASA's Jet Propulsion
   Laboratory (JPL), Kyle Edelberg, gave technical lectures on control systems that we could use.
