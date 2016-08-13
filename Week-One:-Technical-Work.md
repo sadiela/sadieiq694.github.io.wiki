@@ -23,7 +23,7 @@
       
   In order for groups to control their RACECARs, it was first crucial for them to understand 
   them.
-![Figure 1: Labeled Illustration of the RACECAR Used in this Course (1)](sadie.la/Pictures/Capture.JPG)
+![Figure 1: Labeled Illustration of the RACECAR Used in this Course (1)](https://cloud.githubusercontent.com/assets/18174572/17645837/ae61aabe-617e-11e6-96b2-f528a82376e1.png)
   * Chassis
   * Processor
   * 2D LiDAR
