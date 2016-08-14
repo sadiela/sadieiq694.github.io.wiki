@@ -19,16 +19,32 @@
 
 ##**Approach:**
   
-###Introduction to the RACECAR Platform
+###The RACECAR
       
-  In order for groups to control their RACECARs, it was first crucial for them to understand 
-  them.
-![Figure 1: Labeled Illustration of the RACECAR Used in this Course (1)](https://cloud.githubusercontent.com/assets/18174572/17645837/ae61aabe-617e-11e6-96b2-f528a82376e1.png)
-  * Chassis
-  * Processor
-  * 2D LiDAR
-  * IMU
+In order for groups to control their RACECARs, it was first crucial for them to understand them and all of their components. 
+![RACECAR](https://cloud.githubusercontent.com/assets/18174572/17645837/ae61aabe-617e-11e6-96b2-f528a82376e1.png)
+Figure 1: Labeled illustration of the RACECAR used in this course (1); note that the cars used in the Beaver Works Summer Program did not have passive stereo cameras
+
+The robots used in this program were equipped with an advanced supercomputer and sensors that provided the data necessary for the algorithms to work. 
+  * **Chassis:** The basic frame of the vehicle is the Traxxas Rally 74076, a 1/10 scale RC car with four wheel drive and    Ackermann front wheel steering. It is capable of speeds up to 40 miles per hour, but this program's purposes this to 2 m/s (or 4.5 mph).
+  * **Processor:** The computer aboard the car is the Nvidia Jetson TX1 embedded systems module running Ubuntu for ARM. It is equipped with 256 CUDA cores that deliver over 1 TeraFLOPs of performance (2). The large number of GPU cores allows the TX1 to perform many parallel operations at the same time, making it extremely fast and efficient. The speed definitely comes in handy for the RACECAR's purposes; data could be processed and commands could be given in real time, which is very important for the reactive navigation the cars did for the vast majority of the time. 
+  * **2D LiDAR:** Each car also had a 2D Hokuyo UST 10LX scanning laser rangefinder. The LiDAR has a range of .06m to ~10m and an accuracy of +/-40mm. It has a scan angle of 270 degrees and a speed of 40Hz. The laser scanner was one of the most frequently used scanners througout the duration of the program. It scans 270 degrees and splits it into 1081 points, returning a list of the distances (in meters) from the car that each of the points are. Specifically, it does this by sending out beams of light (lasers) and measuring the time it takes for them to come back. The following formula:
+
+                                                       D = ct/2                                                    (eq. 1)
+
+Where c = speed of light and t = time, can then be used to determine the distance (D). This data was vital as most steering decisions the car made (all of them during week one) were based upon it. 
+ 
+![Hokuyo](https://cloud.githubusercontent.com/assets/18174572/17646411/ba69fbc4-6195-11e6-8ebb-77e65e6b56e5.png)
+
+Figure 2: Hokuyo LiDAR and diagram depicting its range (1)
+  * **IMU:** A Sparkfun 9 Degrees of Freedom "Razor" Inertial Measurment Unit was also present on each vehicle. The IMU has three sensors: a MEMS (MicroElectroMechanical System) three-axis accelerometer that assesses translational acceleration, a MEMS three-axis gyroscope that measures Coriolis force, and a three-axis Anisotropic MagnetoResisteance (AMR) magnetometer. The IMU is used to compute the current acceleration of the car.
+  * **Passive Stereo Camera:** Unlike the diagram pictured above, the cars utilized during the Beaver Works program had only one camera: a Sensorlabs ZED Passive Stereo Camera with automatic depth perception from .7 to 20 meters and a field of view of 110 degrees. Although groups never utilized the depth perception functionality of the camera, it is made possible because the camera actually consisted of two separate cameras that would record the same image, use image processing software to identify matching points in the images, and then solve the translation between them to obtain depth data. The farther apart an object seems to the two cameras, the closer it is. 
+
+###Basics of ROS
+
+ 
   
+###Control Systems
   To help us with this first challenge, a robotics software engineer from NASA's Jet Propulsion
   Laboratory (JPL), Kyle Edelberg, gave technical lectures on control systems that we could use.
 
@@ -54,3 +70,7 @@
   line, but in the finals it would start as soon as the start signal was given. The cars take time 
   to get started, so this change was reflected in the final results. Our best time was 9.58 seconds, 
   almost a full second slower than in the time trials. 
+
+Sources 
+(1) Guldner, Owen. (2016) Introduction to the RACECAR Platform [Powerpoint slides]. Retrieved from https://drive.google.com/file/d/0B6jv7Ea8ZHnNZmZTbUdLWktyLW8/view
+(2) http://www.nvidia.com/object/jetson-tx1-module.html
