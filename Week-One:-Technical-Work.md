@@ -59,11 +59,29 @@ ROS utilizes modularity by organizing programs into nodes. Nodes are processes p
 ###Control Systems
 To help us with this first challenge, a robotics software engineer from NASA's Jet Propulsion Laboratory (JPL), Kyle Edelberg, gave technical lectures on control systems that we could use.
 
-A simple definition of a control system is something that takes a system (specifically the RACECAR for the program's purposes) from state A to state B, the desired state. 
+A simple definition of a control system is something that takes a system (specifically the RACECAR for the program's purposes) from state A to state B, the desired state. The controller is implemented in the software as the program(s) that tell the system what to do, and the system is the hardware (the RACECAR for Beaver Works' purposes).
+
+There are two basic types of control that a system can use: open loop control and closed loop control. 
+
+Open loop control is the more primitive of the two types of control system. The controller tells the system to do something and recieves no feedback to let it know how close it is to completing the task. An example of open loop control is if a RACECAR had to move 10m and the top speed was 2m/s, so the program told the car to run at full speed forward for five seconds. The car would run for the five seconds and stop, but the controller would have no idea if it was successful. In addition, this method does not account for many errors such as the wheels sticking, slipping, or being misaligned, and if any of that happened, the program would not be able to adjust and achieve the desired state. Open loop control is not usually used, but sometimes when the reaction time for the controller to adjust its plan would be too slow anyway or during testing it is used.
+
+Closed loop control is usually preferred over open loop. In this control method, the controller recieves feedback from the system to help it achieve the desired value. Closed loop control is what groups used for their wall following algorithms. 
 
 ![Open Loop Control (Wall Follow)](https://cloud.githubusercontent.com/assets/18174572/17651717/ff97b6e6-623a-11e6-8448-2cbcaff08204.png)
 
 Figure 3: Diagram depicting open loop control for wall following (6)
+
+The above diagram illustrates how closed loop control works for wall following. A desired distance (Ddes) is inputed into the controller as well as the current distance(D) from the wall, which the system's sensors send to the controller. The controller then subtracts the current distance from the desired distance to obtain the error, which the system wants to  be as close to zero as possible. Based on the error, the controller sends steering commands to the system, which sends more data back to the controller in a continuous loop. 
+
+Mr. Edelburg introduced us to two types of closed loop control that could be used: bang bang control and PID control.
+
+Bang bang control is the simplest form of closed loop control. It looks at the error value (Ddes - D). If it's positive, the car is too close to the wall, so the controller tells the car to steer as far as possible away from the wall (if following the right wall, the steer command would be -1, which is a full left). If the error value is negative, the car is too far away from the wall so the program tells the car to steer all the way towards the wall (again, in a right wall following scenario the command would be 1, full right). Bang bang control is effective, but causes significant oscillations in the car's forward motion. This means the car is traveling farther than if it were able to drive straight, which is not ideal when teams wanted their cars to move as quickly as possible. 
+
+PID control, or, Proportional Integral Derivative control, is another fairly simple control scheme that makes use of the following equation:
+
+                              u = kp*e + ki*∫e + kd*ẻ                                               (eq. 2)
+
+Where u is the steering command (a number between -1 and 1, or, full left and full right), kp, ki, and kd are experimentally determined constants, e is the error, ∫e is the summation of the errors (integral with respect to time), and ẻ is the derivative of the errors. Each of the terms of this equation has a specific goal. The kp term initially brings the error value close to zero, the ki term drives it all the way down, and the kd value helps with stability, i.e., minimizes oscillations. Most groups opted to use PID control in week one's final challenge. 
 
 ![PID](https://camo.githubusercontent.com/bbede27c5fa69f4764cf2727cb42740aa7d46b5b/68747470733a2f2f75706c6f61642e77696b696d656469612e6f72672f77696b6970656469612f636f6d6d6f6e732f332f33332f5049445f436f6d70656e736174696f6e5f416e696d617465642e676966)
 
@@ -77,10 +95,23 @@ In order to get more practice writing nodes, my group decided to first write one
 
 Another decision our group made going into week one's challenge was to not delegate tasks; for the most part we all worked on everything together. Again, working as a full group was not the most efficient way to go about the task, but it made it much easier to ensure that all group members understood what was going on throughout the whole process. 
 
+The final decision the group had to make before starting to code was how to interpret the laser data. This at first seems like a straightforward problem; find the point on the scan that is at a 90 degree angle with the front of the car and use that distance as th distance from the wall. However, with the car steering and very rarely driving exactly parallel to the wall, this would not always be the correct distance. The car would sometimes be much closer to the wall than that single point would appear. To combat this there were two options. The first was to use trigonometry by taking two points at a 30 degree angle and using law of sines and law of cosines to solve for the actually distance from the wall. The second was to take a large swathe of points and find the one with the smallest value. This would be the minimum distance between the car and the wall. Our group chose to go with the second approach because it was simpler to program and did not make use of computationally expensive trigonometric functions. In addition it was more reliable than relying on just two points; if the car reached a corner, the point farther out in front could get an extremely high value that would cause the calculated distance to be incorrect. By looking at the smallest value within a range, the chance of being thrown by massive outliers is virtually eliminated.
+
 ##**Process**
-  
-  My group decided to first implement bang-bang control, and then once we got that working, move on 
-  to PID. 
+ 
+The process of implementing a wall follow algorithm was cyclical. Our team would write code, test it to see what it would do, change the code, and retest. To get started we used node templates found on the ROS wiki. This gave us a good idea of the format we needed to use and then we just filled it in with our own code. There were a few bumps along the way as this was our first time writing a node but we worked methodically through everything and made sure to thoroughly comment the code to make it understandable.
+
+The bang bang controller followed solely the left wall and had a scan range of 540 to 930. The node 'wall_bang' subscribed to the 'scan' topic to obtain the LiDAR data and published drive commands to the '/vesc/ackermann_cmd_mux/input/navigation' topic. Once the code was functional, it required very little testing because there were no values to tweak. The one thing we added on top of basic bang bang control was a threshold value; if the error was small enough (specifically, if the absolute value of the error was less than .03 meters), the node will publish a steering command of zero, which tells the car to go straight. The bang bang controller was functional but oscillated a lot.
+
+After successfully coding the bang bang controller, we moved on to PID. One thing we decided during the coding process was to turn PID control into PD control; the I term is just serves to bring the error value closer to zero, and in our case, that was not important. The car just had to follow a wall as quickly as possible; the exact distance it was from the wall, which is the only thing that implementing the I portion of PID control would change, did not matter. By scratching it we saved computational time and had more time to test PD values. 
+
+Writing the PD node did not take that long because we just had to alter and add a few things in the bang bang algorithm.  We completed the process in steps. First, we just had a P value. Then, once we had tested that and made sure that part was functional, we added in the derivative element. Breaking the code down into testable parts makes the debugging process much more efficient because the sources of errors are easier to locate. Of course, once the D section was added in, the kp value had to be altered. Our group spent a lot of our lab time testing different kp and kd values to optimize the algorithm. On Kyle Edelberg's recommendation, we started with the kp value very low and gradually incremented it, then did the same with kd. The values we settled on were .7 for kp and .6 for kd. 
+
+This algorithm could follow either the left or the right wall depending on what button was pressed on the controller. The 'a' button made it follow the left wall and 'b' made it follow the right. If no buttons were pressed, it would default to following the right wall. For our scan ranges, we used 200 to 540 to for the right and 540 to 900 for the left. 
+
+Another feature we added to this node was a 'safety.' We took a small scan directly in front of the robot (from 525 to 555), and if the minimum distance to a point within that range was less than .5 meters, the speed of the robot would be set to -.1. We used -.1 instead of 0 to make the robot stop more quickly. Although the safety could have been implemented in its own node, it seemed simpler to us to just make it part of the wall following node to avoid dealing  with node hierarchy. 
+
+Full code for both algorithms can be found in the scripts folder of this github page. 
 
 ##**Results**
   
@@ -114,4 +145,5 @@ Another decision our group made going into week one's challenge was to not deleg
 
 (6) Edelberg, Kyle. "Control Systems." Beaver Works Summer Institute. The Daniel Guggenheim Aeronautical Laboratory, Boston. 13 July 2016. Lecture.
 
+(7) Edelberg, Kyle. "Control Systems: Application." Beaver Works Summer Institute. The Daniel Guggenheim Aeronautical Laboratory, Boston. 14 July 2016. Lecture.
 
